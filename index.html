@@ -150,6 +150,7 @@ body{font-family:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif
       </div>
     </div>
     <button class="start-btn" onclick="startSurvey()">분석 시작하기</button>
+    <p style="font-size:11px;color:#AAA;margin-top:12px;line-height:1.6">분석 결과는 노무관리 자문을 위해 활용됩니다.</p>
     <p class="intro-footer">공인노무사 김재성</p>
   </div>
 
@@ -480,6 +481,29 @@ function showResult() {
   document.getElementById('result').innerHTML = html;
   document.getElementById('result').classList.remove('hidden');
   window.scrollTo({top:0,behavior:'smooth'});
+
+  // Google Sheets로 데이터 전송
+  try {
+    const payload = {
+      primaryType: primaryName,
+      effPct: effPct,
+      stbPct: stbPct,
+      lawScore: lawScore,
+      lawCorrect: lawCorrect,
+      lawGrade: gradeText,
+      p1: {},
+      p2: {}
+    };
+    PART1.forEach(q => { payload.p1[q.id] = p1Answers[q.id] || 0; });
+    PART2.forEach(q => { payload.p2[q.id] = p2Answers[q.id] ? "O" : "X"; });
+
+    fetch("https://script.google.com/macros/s/AKfycbxZgll2J130XVYpdbcPAxVHeSFvO-n7TvhAYtvFpMzIyO1Qn0bf02Q6PVI4s9NdxsuGCg/exec", {
+      method: "POST",
+      mode: "no-cors",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(payload)
+    });
+  } catch(err) { console.log("전송 오류:", err); }
 }
 
 function restart() {
