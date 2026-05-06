@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>노무관리 성향 분석</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:#F4F5F7;min-height:100vh;display:flex;justify-content:center;padding:20px 0}
+.wrap{max-width:480px;width:100%;padding:0 20px}
+.hidden{display:none!important}
+
+/* Intro */
+.intro{text-align:center;padding:60px 8px}
+.intro-icon{font-size:56px;margin-bottom:20px}
+.intro-badge{display:inline-block;padding:6px 18px;background:#1B2A4A;color:#fff;border-radius:20px;font-size:12px;font-weight:700;letter-spacing:2px;margin-bottom:28px;text-transform:uppercase}
+.intro h1{font-size:26px;font-weight:900;color:#1B2A4A;line-height:1.45;margin-bottom:16px;letter-spacing:-0.5px}
+.intro-desc{font-size:14px;color:#777;line-height:1.75;margin-bottom:32px}
+.intro-cards{display:flex;gap:10px;margin-bottom:36px}
+.intro-card{flex:1;background:#fff;border-radius:12px;padding:16px 12px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,0.06)}
+.intro-card .ic-icon{font-size:24px;margin-bottom:6px}
+.intro-card .ic-label{font-size:11px;color:#999;margin-bottom:2px}
+.intro-card .ic-value{font-size:14px;font-weight:700;color:#1B2A4A}
+.start-btn{width:100%;padding:16px 0;background:#1B2A4A;color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit;transition:transform 0.15s}
+.start-btn:active{transform:scale(0.98)}
+.intro-footer{font-size:12px;color:#BBB;margin-top:20px}
+
+/* Progress */
+.progress-wrap{position:sticky;top:0;background:#F4F5F7;padding:16px 0 12px;z-index:10}
+.progress-bar-bg{height:5px;background:#E0E2E6;border-radius:3px;overflow:hidden}
+.progress-bar-fill{height:100%;border-radius:3px;transition:width 0.4s ease}
+.progress-bar-fill.part1{background:linear-gradient(90deg,#1B2A4A,#3A5A8A)}
+.progress-bar-fill.part2{background:linear-gradient(90deg,#E85D3A,#F4845F)}
+.progress-info{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+.progress-phase{font-size:11px;font-weight:700;color:#1B2A4A;background:#E8ECF2;padding:3px 10px;border-radius:10px}
+.progress-text{font-size:11px;color:#999}
+
+/* Category */
+.cat-tabs{display:flex;gap:5px;margin-bottom:16px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}
+.cat-tabs::-webkit-scrollbar{display:none}
+.cat-tab{padding:7px 12px;border:none;border-radius:8px;font-size:11px;cursor:pointer;white-space:nowrap;flex-shrink:0;background:#E8ECF2;color:#666;font-weight:500;transition:all 0.2s;font-family:inherit}
+.cat-tab.active{background:#1B2A4A;color:#fff;font-weight:700}
+.cat-tab.done{background:#D4EDDA;color:#2D6A3F}
+.cat-title{font-size:18px;font-weight:800;color:#1B2A4A;margin-bottom:16px;letter-spacing:-0.3px}
+
+/* Question card */
+.q-card{background:#fff;border-radius:14px;padding:18px 16px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,0.05);border:1.5px solid transparent;transition:border-color 0.2s}
+.q-card.answered{border-color:#D4EDDA}
+.q-num{font-size:10px;font-weight:700;color:#1B2A4A;opacity:0.4;margin-bottom:5px;letter-spacing:0.5px}
+.q-text{font-size:14px;font-weight:600;color:#222;line-height:1.6;margin-bottom:14px}
+
+/* Scale buttons */
+.scale-row{display:flex;gap:5px;justify-content:space-between}
+.scale-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 3px;border:1.5px solid #E0E2E6;border-radius:10px;cursor:pointer;background:#FAFAFA;transition:all 0.15s ease;font-family:inherit}
+.scale-btn.selected{background:#1B2A4A;color:#fff;border-color:#1B2A4A;transform:scale(1.06)}
+.scale-val{font-size:15px;font-weight:700}
+.scale-lbl{font-size:9px;line-height:1.2;text-align:center;white-space:pre-line;opacity:0.8}
+
+/* OX buttons */
+.ox-row{display:flex;gap:10px}
+.ox-btn{flex:1;padding:14px;border:2px solid #E0E2E6;border-radius:12px;font-size:20px;font-weight:800;cursor:pointer;background:#FAFAFA;transition:all 0.15s;font-family:inherit;text-align:center}
+.ox-btn.selected-o{background:#1B6B3A;color:#fff;border-color:#1B6B3A}
+.ox-btn.selected-x{background:#C0392B;color:#fff;border-color:#C0392B}
+
+/* Nav */
+.nav-row{display:flex;gap:10px;margin-top:20px;margin-bottom:40px}
+.nav-row .spacer{flex:1}
+.nav-prev{padding:13px 22px;background:#fff;color:#666;border:1.5px solid #DDD;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
+.nav-next,.nav-submit{padding:13px 28px;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;transition:opacity 0.2s}
+.nav-next{background:#1B2A4A;color:#fff}
+.nav-submit{background:#E85D3A;color:#fff}
+.nav-next:disabled,.nav-submit:disabled{opacity:0.35;cursor:default}
+
+/* ─── RESULT ─── */
+.result-header{text-align:center;padding:36px 0 20px}
+.result-badge{display:inline-block;padding:5px 14px;background:#D4EDDA;color:#1B6B3A;border-radius:16px;font-size:11px;font-weight:700;margin-bottom:16px;letter-spacing:1px}
+.result-type-label{font-size:13px;color:#999;margin-bottom:4px}
+.result-name{font-size:28px;font-weight:900;margin-bottom:2px;letter-spacing:-0.5px}
+.result-sub{font-size:13px;color:#888;margin-bottom:0}
+
+/* Ratio bar */
+.ratio-section{background:#fff;border-radius:14px;padding:20px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,0.05)}
+.ratio-section h3{font-size:13px;font-weight:700;color:#1B2A4A;margin-bottom:16px}
+.ratio-bar-wrap{margin-bottom:12px}
+.ratio-labels{display:flex;justify-content:space-between;margin-bottom:8px;font-size:12px;font-weight:700}
+.ratio-labels .eff{color:#E85D3A}
+.ratio-labels .stb{color:#2D7DD2}
+.ratio-bar{height:32px;border-radius:16px;overflow:hidden;display:flex;position:relative}
+.ratio-bar .bar-eff{background:linear-gradient(90deg,#E85D3A,#F4845F);height:100%;transition:width 0.8s ease;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff;min-width:40px}
+.ratio-bar .bar-stb{background:linear-gradient(90deg,#4A90D9,#2D7DD2);height:100%;transition:width 0.8s ease;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff;min-width:40px}
+.ratio-desc{font-size:13px;color:#555;line-height:1.7;margin-top:14px;padding:14px;background:#F8F9FA;border-radius:10px}
+
+/* Analysis cards */
+.analysis-card{border-radius:14px;padding:20px;margin-bottom:14px;border-left:4px solid}
+.analysis-card h3{font-size:15px;font-weight:800;margin-bottom:12px}
+.a-section{margin-bottom:12px}
+.a-section:last-child{margin-bottom:0}
+.a-label{font-size:12px;font-weight:700;color:#666;margin-bottom:3px}
+.a-text{font-size:13px;color:#444;line-height:1.7}
+
+/* Law score */
+.law-section{background:#fff;border-radius:14px;padding:20px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,0.05)}
+.law-section h3{font-size:13px;font-weight:700;color:#1B2A4A;margin-bottom:16px}
+.law-score-circle{text-align:center;margin-bottom:16px}
+.score-big{font-size:56px;font-weight:900;letter-spacing:-2px}
+.score-unit{font-size:16px;font-weight:600;color:#999}
+.score-grade{display:inline-block;padding:4px 14px;border-radius:12px;font-size:12px;font-weight:700;margin-top:4px}
+.law-detail{margin-top:14px}
+.law-item{padding:12px;border-radius:10px;margin-bottom:8px;font-size:13px;line-height:1.6}
+.law-item.correct{background:#F0FAF0;border-left:3px solid #2D8B4E}
+.law-item.wrong{background:#FFF5F5;border-left:3px solid #E74C3C}
+.law-item .li-q{font-weight:600;color:#333;margin-bottom:4px}
+.law-item .li-a{font-size:12px;color:#666}
+.law-item .li-result{font-size:11px;font-weight:700;margin-bottom:4px}
+.law-item .li-result.o{color:#2D8B4E}
+.law-item .li-result.x{color:#E74C3C}
+
+/* CTA */
+.cta-card{background:#1B2A4A;border-radius:14px;padding:24px;text-align:center;margin-bottom:14px}
+.cta-card p{font-size:13px;color:#C8D2E2;line-height:1.7;margin-bottom:10px}
+.cta-card .contact{font-size:15px;color:#fff;font-weight:700;margin-bottom:0}
+.restart-btn{width:100%;padding:13px 0;background:#fff;color:#999;border:1.5px solid #DDD;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;margin-bottom:40px;font-family:inherit}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+
+  <!-- INTRO -->
+  <div id="intro" class="intro">
+    <div class="intro-icon">📋</div>
+    <div class="intro-badge">DIAGNOSIS</div>
+    <h1>사업주 노무관리<br>성향 분석</h1>
+    <p class="intro-desc">성향 분석 16문항과 노동법 인식 퀴즈 10문항으로<br>사업주님의 관리 스타일과 노동법 이해도를 진단합니다.</p>
+    <div class="intro-cards">
+      <div class="intro-card">
+        <div class="ic-icon">⚖️</div>
+        <div class="ic-label">PART 1</div>
+        <div class="ic-value">성향 분석</div>
+      </div>
+      <div class="intro-card">
+        <div class="ic-icon">📝</div>
+        <div class="ic-label">PART 2</div>
+        <div class="ic-value">노동법 퀴즈</div>
+      </div>
+      <div class="intro-card">
+        <div class="ic-icon">⏱</div>
+        <div class="ic-label">소요시간</div>
+        <div class="ic-value">약 2분</div>
+      </div>
+    </div>
+    <button class="start-btn" onclick="startSurvey()">분석 시작하기</button>
+    <p class="intro-footer">공인노무사 김재성</p>
+  </div>
+
+  <!-- SURVEY (Part1 + Part2) -->
+  <div id="survey" class="hidden"></div>
+
+  <!-- RESULT -->
+  <div id="result" class="hidden"></div>
+
+</div>
+
+<script>
+// ─── DATA ───
+const PART1 = [
+  {id:1, cat:"채용·계약", text:"근로계약서는 채용 후 시간 날 때 정리해도 충분하다.", type:"E"},
+  {id:2, cat:"채용·계약", text:"직무·근로조건별로 근로계약서를 구분하여 꼼꼼히 작성해야 한다.", type:"S"},
+  {id:3, cat:"채용·계약", text:"신규 채용 시 빠른 업무 투입이 서류 정비보다 중요하다.", type:"E"},
+  {id:4, cat:"채용·계약", text:"수습기간 운영 시에도 근로조건을 서면으로 명확히 정해야 한다.", type:"S"},
+  {id:5, cat:"근태·보상 관리", text:"직원이 성과만 낸다면, 지각이나 조퇴는 크게 신경 쓰지 않는다.", type:"E"},
+  {id:6, cat:"근태·보상 관리", text:"야근이나 휴일 출근이 있으면, 시간을 기록하고 그에 맞는 수당을 따로 계산해야 한다.", type:"S"},
+  {id:7, cat:"근태·보상 관리", text:"직원을 내보내야 할 때, 절차보다는 합의금 등으로 빨리 마무리하는 편이 낫다.", type:"E"},
+  {id:8, cat:"근태·보상 관리", text:"징계나 해고 시에는 반드시 서면 절차와 기록을 남겨야 한다.", type:"S"},
+  {id:9, cat:"조직문화·소통", text:"직원 불만은 문제가 터졌을 때 대응하면 된다.", type:"E"},
+  {id:10,cat:"조직문화·소통", text:"정기 면담이나 설문조사 등 공식적인 소통 채널이 필요하다.", type:"S"},
+  {id:11,cat:"조직문화·소통", text:"복리후생은 법에서 정한 최소한만 지급하면 충분하다.", type:"E"},
+  {id:12,cat:"조직문화·소통", text:"노동청에 신고하는 직원은 기본적으로 업무태도나 역량에 문제가 있을 확률이 높다.", type:"E"},
+  {id:13,cat:"리스크 태도", text:"취업규칙이나 사내 규정은 정기적으로 검토하고 업데이트해야 한다.", type:"S"},
+  {id:14,cat:"리스크 태도", text:"노동법이 바뀌면 전문가에게 문의하거나 직접 찾아보고 적용한다.", type:"S"},
+  {id:15,cat:"리스크 태도", text:"과태료 금액이 크지 않다면, 굳이 제도를 바꿀 필요는 없다.", type:"E"},
+  {id:16,cat:"리스크 태도", text:"문제가 생기기 전에 예방 차원에서 전문가 도움이 필요하다.", type:"S"},
+];
+
+const PART2 = [
+  {id:1, text:"5인 미만 사업장에도 근로계약서는 반드시 서면으로 작성해야 한다.", answer:true,
+   explain:"사업장 규모와 관계없이 근로계약서 서면 작성·교부는 모든 사업장의 의무입니다. (근로기준법 제17조)"},
+  {id:2, text:"수습기간 중에는 최저임금의 90%만 지급해도 된다.", answer:true,
+   explain:"1년 이상의 근로계약을 체결하고, 수습 시작일부터 3개월 이내인 경우에 한해 최저임금의 90%를 지급할 수 있습니다. (최저임금법 제5조)"},
+  {id:3, text:"주 15시간 미만 근로자에게도 퇴직금을 지급해야 한다.", answer:false,
+   explain:"주 15시간 미만(4주 평균) 근로자에게는 퇴직금, 주휴수당, 연차휴가가 적용되지 않습니다. (근로기준법 제18조)"},
+  {id:4, text:"직원이 원하면 연차휴가를 돈으로 바꿔서 미리 지급할 수 있다.", answer:false,
+   explain:"재직 중 연차휴가를 사전에 매수(돈으로 대체 지급)하는 것은 허용되지 않습니다. 연차미사용수당은 사용기간이 지난 후에만 지급할 수 있습니다."},
+  {id:5, text:"해고는 30일 전에 통보하면 별도 절차 없이 가능하다.", answer:false,
+   explain:"30일 전 해고예고 또는 해고예고수당 지급은 절차적 요건일 뿐, 해고에는 반드시 '정당한 사유'가 있어야 합니다. (근로기준법 제23조)"},
+  {id:6, text:"근로시간에는 대기시간도 포함된다.", answer:true,
+   explain:"사용자의 지휘·감독 아래 대기하는 시간은 근로시간에 포함됩니다. (근로기준법 제50조, 판례)"},
+  {id:7, text:"5인 미만 사업장에서는 부당해고 구제신청을 할 수 없다.", answer:true,
+   explain:"근로기준법상 해고 제한(정당한 사유) 규정은 5인 이상 사업장에 적용되므로, 5인 미만 사업장 근로자는 노동위원회 구제신청이 불가합니다."},
+  {id:8, text:"월급제 직원의 주휴수당은 월급에 이미 포함되어 있다.", answer:true,
+   explain:"월급제의 경우 통상적으로 주휴수당이 월급에 포함된 것으로 봅니다. 다만 근로계약서에 명시하는 것이 분쟁 예방에 도움이 됩니다."},
+  {id:9, text:"1년 미만 근로자에게는 연차휴가를 줄 필요가 없다.", answer:false,
+   explain:"1년 미만 근로자도 1개월 개근 시 매월 1일의 유급휴가가 발생합니다. (근로기준법 제60조 제2항)"},
+  {id:10,text:"취업규칙을 변경할 때는 항상 직원 과반수의 동의가 필요하다.", answer:false,
+   explain:"취업규칙 변경 시 '의견 청취'가 원칙이며, 근로자에게 불이익하게 변경하는 경우에만 '동의'가 필요합니다. (근로기준법 제94조)"},
+];
+
+const P1_CATS = ["채용·계약","근태·보상 관리","조직문화·소통","리스크 태도"];
+const SCALE = [{v:1,l:"매우\n아니다"},{v:2,l:"아니다"},{v:3,l:"보통"},{v:4,l:"그렇다"},{v:5,l:"매우\n그렇다"}];
+
+// ─── STATE ───
+let p1Answers = {};
+let p2Answers = {};
+let currentCat = 0;
+let currentPhase = "p1"; // p1 or p2
+let p2Page = 0; // 0-based, 5 per page
+
+// ─── RENDER ───
+function startSurvey() {
+  document.getElementById('intro').classList.add('hidden');
+  document.getElementById('survey').classList.remove('hidden');
+  currentPhase = "p1";
+  currentCat = 0;
+  renderSurvey();
+}
+
+function renderSurvey() {
+  if (currentPhase === "p1") renderPart1();
+  else renderPart2();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function renderPart1() {
+  const totalP1 = Object.keys(p1Answers).length;
+  const catQs = PART1.filter(q => q.cat === P1_CATS[currentCat]);
+  const catDone = catQs.every(q => p1Answers[q.id] !== undefined);
+  const allP1Done = PART1.every(q => p1Answers[q.id] !== undefined);
+
+  let html = `
+    <div class="progress-wrap">
+      <div class="progress-bar-bg"><div class="progress-bar-fill part1" style="width:${totalP1/16*100}%"></div></div>
+      <div class="progress-info">
+        <span class="progress-phase">PART 1 · 성향 분석</span>
+        <span class="progress-text">${totalP1} / 16</span>
+      </div>
+    </div>
+    <div class="cat-tabs">`;
+
+  P1_CATS.forEach((cat, i) => {
+    const qs = PART1.filter(q => q.cat === cat);
+    const done = qs.every(q => p1Answers[q.id] !== undefined);
+    const cls = i === currentCat ? 'cat-tab active' : (done ? 'cat-tab done' : 'cat-tab');
+    html += `<button class="${cls}" onclick="switchCat(${i})">${cat}${done && i !== currentCat ? ' ✓' : ''}</button>`;
+  });
+
+  html += `</div><h2 class="cat-title">${P1_CATS[currentCat]}</h2>`;
+
+  catQs.forEach(q => {
+    const answered = p1Answers[q.id] !== undefined;
+    html += `<div class="q-card${answered?' answered':''}">
+      <p class="q-num">Q${q.id}</p>
+      <p class="q-text">${q.text}</p>
+      <div class="scale-row">`;
+    SCALE.forEach(s => {
+      const sel = p1Answers[q.id] === s.v ? ' selected' : '';
+      html += `<button class="scale-btn${sel}" onclick="p1Answer(${q.id},${s.v})">
+        <span class="scale-val">${s.v}</span><span class="scale-lbl">${s.l}</span></button>`;
+    });
+    html += `</div></div>`;
+  });
+
+  html += `<div class="nav-row">`;
+  if (currentCat > 0) html += `<button class="nav-prev" onclick="prevCat()">← 이전</button>`;
+  html += `<div class="spacer"></div>`;
+  if (currentCat < P1_CATS.length - 1) {
+    html += `<button class="nav-next" onclick="nextCat()" ${catDone?'':'disabled'}>다음 →</button>`;
+  } else {
+    html += `<button class="nav-next" onclick="goToPart2()" ${allP1Done?'':'disabled'}>노동법 퀴즈 →</button>`;
+  }
+  html += `</div>`;
+
+  document.getElementById('survey').innerHTML = html;
+}
+
+function renderPart2() {
+  const totalP2 = Object.keys(p2Answers).length;
+  const start = p2Page * 5;
+  const pageQs = PART2.slice(start, start + 5);
+  const pageDone = pageQs.every(q => p2Answers[q.id] !== undefined);
+  const allP2Done = PART2.every(q => p2Answers[q.id] !== undefined);
+
+  let html = `
+    <div class="progress-wrap">
+      <div class="progress-bar-bg"><div class="progress-bar-fill part2" style="width:${totalP2/10*100}%"></div></div>
+      <div class="progress-info">
+        <span class="progress-phase" style="background:#FDECEA;color:#E85D3A">PART 2 · 노동법 퀴즈</span>
+        <span class="progress-text">${totalP2} / 10</span>
+      </div>
+    </div>
+    <h2 class="cat-title">다음 설명이 맞으면 O, 틀리면 X를 선택하세요</h2>`;
+
+  pageQs.forEach(q => {
+    const answered = p2Answers[q.id] !== undefined;
+    html += `<div class="q-card${answered?' answered':''}">
+      <p class="q-num">Q${q.id}</p>
+      <p class="q-text">${q.text}</p>
+      <div class="ox-row">
+        <button class="ox-btn${p2Answers[q.id]===true?' selected-o':''}" onclick="p2Answer(${q.id},true)">⭕ 맞다</button>
+        <button class="ox-btn${p2Answers[q.id]===false?' selected-x':''}" onclick="p2Answer(${q.id},false)">❌ 틀리다</button>
+      </div></div>`;
+  });
+
+  html += `<div class="nav-row">`;
+  if (p2Page === 0) {
+    html += `<button class="nav-prev" onclick="backToPart1()">← 성향 분석</button>`;
+  } else {
+    html += `<button class="nav-prev" onclick="prevP2Page()">← 이전</button>`;
+  }
+  html += `<div class="spacer"></div>`;
+  if (p2Page === 0) {
+    html += `<button class="nav-next" onclick="nextP2Page()" ${pageDone?'':'disabled'}>다음 →</button>`;
+  } else {
+    html += `<button class="nav-submit" onclick="showResult()" ${allP2Done?'':'disabled'}>결과 보기</button>`;
+  }
+  html += `</div>`;
+
+  document.getElementById('survey').innerHTML = html;
+}
+
+// ─── HANDLERS ───
+function p1Answer(id, val) { p1Answers[id] = val; renderPart1(); }
+function p2Answer(id, val) { p2Answers[id] = val; renderPart2(); }
+function switchCat(i) { currentCat = i; renderPart1(); window.scrollTo({top:0,behavior:'smooth'}); }
+function nextCat() { if(currentCat < P1_CATS.length-1){ currentCat++; renderSurvey(); } }
+function prevCat() { if(currentCat > 0){ currentCat--; renderSurvey(); } }
+function goToPart2() { currentPhase = "p2"; p2Page = 0; renderSurvey(); }
+function backToPart1() { currentPhase = "p1"; currentCat = P1_CATS.length - 1; renderSurvey(); }
+function nextP2Page() { p2Page = 1; renderSurvey(); }
+function prevP2Page() { p2Page = 0; renderSurvey(); }
+
+// ─── RESULT ───
+function showResult() {
+  let effScore = 0, stbScore = 0;
+  PART1.forEach(q => {
+    const val = p1Answers[q.id] || 3;
+    if (q.type === "E") effScore += val;
+    else stbScore += val;
+  });
+  const total = effScore + stbScore;
+  const effPct = Math.round(effScore / total * 100);
+  const stbPct = 100 - effPct;
+
+  // Law score
+  let lawCorrect = 0;
+  const lawDetails = [];
+  PART2.forEach(q => {
+    const userAns = p2Answers[q.id];
+    const correct = userAns === q.answer;
+    if (correct) lawCorrect++;
+    lawDetails.push({ ...q, userAns, correct });
+  });
+  const lawScore = lawCorrect * 10;
+
+  // Determine primary type
+  const isStable = stbPct >= effPct;
+  const diff = Math.abs(stbPct - effPct);
+
+  let ratioText, primaryName, primaryColor, primaryEmoji;
+  if (isStable) {
+    primaryName = "안정추구형";
+    primaryColor = "#2D7DD2";
+    primaryEmoji = "🛡️";
+    if (diff <= 10) ratioText = "안정추구형과 효율추구형이 비슷한 균형 잡힌 성향입니다. 제도적 안정성을 추구하면서도 현실적인 효율성을 함께 고려하는 경영 스타일입니다.";
+    else if (diff <= 30) ratioText = "안정추구형 비율이 높은 경영자입니다. 법적 절차와 제도 정비를 중시하며, 사전 예방적 관리를 선호합니다. 다만 효율성도 일정 부분 고려하고 계십니다.";
+    else ratioText = "뚜렷한 안정추구형 경영자입니다. 법과 절차를 철저히 준수하고, 체계적인 인사관리 시스템 구축에 높은 관심을 가지고 계십니다.";
+  } else {
+    primaryName = "효율추구형";
+    primaryColor = "#E85D3A";
+    primaryEmoji = "🚀";
+    if (diff <= 10) ratioText = "효율추구형과 안정추구형이 비슷한 균형 잡힌 성향입니다. 비용 효율성을 중시하면서도 기본적인 법적 안정성을 함께 고려하는 경영 스타일입니다.";
+    else if (diff <= 30) ratioText = "효율추구형 비율이 높은 경영자입니다. 빠른 의사결정과 비용 효율성을 중시하며, 실용적 관점에서 인사관리를 바라봅니다. 다만 일부 영역에서는 안정적 접근도 하고 계십니다.";
+    else ratioText = "뚜렷한 효율추구형 경영자입니다. 속도와 비용 절감을 최우선으로 하며, 실용적이고 결과 지향적인 관리를 선호합니다.";
+  }
+
+  // Law grade
+  let gradeText, gradeColor, gradeBg;
+  if (lawScore >= 90) { gradeText = "우수"; gradeColor = "#1B6B3A"; gradeBg = "#D4EDDA"; }
+  else if (lawScore >= 70) { gradeText = "양호"; gradeColor = "#2D7DD2"; gradeBg = "#DEEAF7"; }
+  else if (lawScore >= 50) { gradeText = "보통"; gradeColor = "#E8A817"; gradeBg = "#FFF8E1"; }
+  else { gradeText = "취약"; gradeColor = "#E74C3C"; gradeBg = "#FDECEA"; }
+
+  // Stability analysis
+  const stbAnalysis = isStable
+    ? { strength: "법과 제도를 존중하고, 체계적인 인사관리 시스템을 갖추려는 의식이 강합니다. 노무 분쟁 발생 시에도 절차적 정당성을 확보하고 있어 유리한 위치에 서게 됩니다.",
+        risk: "제도가 실제 운영과 괴리되지 않도록 정기적인 점검이 필요합니다. 법 개정 사항의 반영이 늦어지면 형식적 컴플라이언스에 그칠 수 있습니다.",
+        tip: "정기적인 취업규칙·인사규정 업데이트와 함께, 현행 제도의 실효성을 점검하는 노무진단 서비스가 도움이 됩니다." }
+    : { strength: "빠른 의사결정과 실행력이 뛰어나며, 비용 관리에 대한 감각이 있습니다. 한정된 자원으로 최대의 효과를 끌어내는 능력이 강점입니다.",
+        risk: "근로계약서 미작성, 수당 미지급, 해고 절차 미준수 등으로 노동청 진정이나 소송에 노출될 수 있습니다. 특히 합의금으로 빠르게 처리하는 방식은 부당해고 판정 시 더 큰 비용으로 돌아올 수 있습니다.",
+        tip: "노무 리스크 긴급진단을 통해 현재 사업장의 취약점을 파악하고, 핵심 서류(근로계약서, 취업규칙)를 정비하는 것이 우선입니다." };
+
+  let html = `
+    <div class="result-header">
+      <div class="result-badge">✓ 분석 완료</div>
+      <div style="font-size:48px;margin-bottom:8px">${primaryEmoji}</div>
+      <p class="result-type-label">사업주님의 노무관리 성향</p>
+      <h2 class="result-name" style="color:${primaryColor}">${primaryName}</h2>
+      <p class="result-sub">${effPct > stbPct ? '속도와 비용 효율을 우선시하는 스타일' : stbPct > effPct ? '법적 안정성과 체계적 관리를 추구하는 스타일' : '효율과 안정의 균형을 추구하는 스타일'}</p>
+    </div>
+
+    <!-- Ratio Bar -->
+    <div class="ratio-section">
+      <h3>⚖️ 성향 비율</h3>
+      <div class="ratio-bar-wrap">
+        <div class="ratio-labels">
+          <span class="eff">🚀 효율추구 ${effPct}%</span>
+          <span class="stb">🛡️ 안정추구 ${stbPct}%</span>
+        </div>
+        <div class="ratio-bar">
+          <div class="bar-eff" style="width:${effPct}%">${effPct}%</div>
+          <div class="bar-stb" style="width:${stbPct}%">${stbPct}%</div>
+        </div>
+      </div>
+      <div class="ratio-desc">${ratioText}</div>
+    </div>
+
+    <!-- Analysis -->
+    <div class="analysis-card" style="border-color:${primaryColor};background:${isStable?'#EBF3FB':'#FEF0EC'}">
+      <h3 style="color:${primaryColor}">📌 성향 분석 결과</h3>
+      <div class="a-section"><p class="a-label">💪 강점</p><p class="a-text">${stbAnalysis.strength}</p></div>
+      <div class="a-section"><p class="a-label">⚠️ 유의점</p><p class="a-text">${stbAnalysis.risk}</p></div>
+      <div class="a-section"><p class="a-label">💡 추천 서비스</p><p class="a-text">${stbAnalysis.tip}</p></div>
+    </div>
+
+    <!-- Law Score -->
+    <div class="law-section">
+      <h3>📝 노동법 인식 수준</h3>
+      <div class="law-score-circle">
+        <div class="score-big" style="color:${gradeColor}">${lawScore}</div>
+        <div class="score-unit">/ 100점</div>
+        <div><span class="score-grade" style="background:${gradeBg};color:${gradeColor}">${gradeText}</span></div>
+      </div>
+      <p style="font-size:12px;color:#888;text-align:center;margin-bottom:16px">10문항 중 ${lawCorrect}문항 정답</p>
+      <div class="law-detail">`;
+
+  // Show wrong answers first, then correct
+  const wrongOnes = lawDetails.filter(d => !d.correct);
+  const correctOnes = lawDetails.filter(d => d.correct);
+
+  if (wrongOnes.length > 0) {
+    html += `<p style="font-size:12px;font-weight:700;color:#E74C3C;margin-bottom:8px">❌ 틀린 문항 (${wrongOnes.length}개)</p>`;
+    wrongOnes.forEach(d => {
+      html += `<div class="law-item wrong">
+        <p class="li-result x">오답 · 정답은 ${d.answer ? 'O' : 'X'}</p>
+        <p class="li-q">Q${d.id}. ${d.text}</p>
+        <p class="li-a">→ ${d.explain}</p>
+      </div>`;
+    });
+  }
+
+  if (correctOnes.length > 0) {
+    html += `<p style="font-size:12px;font-weight:700;color:#2D8B4E;margin:16px 0 8px">✅ 맞힌 문항 (${correctOnes.length}개)</p>`;
+    correctOnes.forEach(d => {
+      html += `<div class="law-item correct">
+        <p class="li-result o">정답</p>
+        <p class="li-q">Q${d.id}. ${d.text}</p>
+      </div>`;
+    });
+  }
+
+  html += `</div></div>
+
+    <!-- CTA -->
+    <div class="cta-card">
+      <p>분석 결과를 바탕으로 사업장 맞춤형<br>노무관리 방향을 제안해 드립니다.</p>
+      <p class="contact">공인노무사 김재성</p>
+    </div>
+    <button class="restart-btn" onclick="restart()">다시 분석하기</button>`;
+
+  document.getElementById('survey').classList.add('hidden');
+  document.getElementById('result').innerHTML = html;
+  document.getElementById('result').classList.remove('hidden');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function restart() {
+  p1Answers = {};
+  p2Answers = {};
+  currentCat = 0;
+  currentPhase = "p1";
+  p2Page = 0;
+  document.getElementById('result').classList.add('hidden');
+  document.getElementById('result').innerHTML = '';
+  document.getElementById('intro').classList.remove('hidden');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
