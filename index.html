@@ -462,7 +462,7 @@ function showResult() {
     html += `<p style="font-size:12px;font-weight:700;color:#2D8B4E;margin:16px 0 8px">✅ 맞힌 문항 (${correctOnes.length}개)</p>`;
     correctOnes.forEach(d => {
       html += `<div class="law-item correct">
-        <p class="li-result o">정답</p>
+        <p class="li-result o">정답 · ${d.answer ? 'O' : 'X'}</p>
         <p class="li-q">Q${d.id}. ${d.text}</p>
       </div>`;
     });
